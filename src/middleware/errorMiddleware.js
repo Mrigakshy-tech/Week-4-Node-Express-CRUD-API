@@ -1,0 +1,2 @@
+export function notFound(req,res,next){res.status(404).json({message:`Route not found: ${req.method} ${req.originalUrl}`});}
+export function errorHandler(error,req,res,next){console.error(error);res.status(500).json({message:"Internal server error"});}

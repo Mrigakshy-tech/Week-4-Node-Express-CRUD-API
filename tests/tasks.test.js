@@ -1,0 +1,14 @@
+import test,{beforeEach} from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import {writeFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
+import app from "../src/app.js";
+const file=fileURLToPath(new URL("../data/tasks.json",import.meta.url));
+beforeEach(async()=>writeFile(file,"[]\n","utf8"));
+test("GET all tasks",async()=>{const r=await request(app).get("/api/tasks");assert.equal(r.status,200);assert.deepEqual(r.body.data,[]);});
+test("POST creates a task",async()=>{const r=await request(app).post("/api/tasks").send({title:"Test task"});assert.equal(r.status,201);assert.equal(r.body.data.title,"Test task");});
+test("GET one task",async()=>{const c=await request(app).post("/api/tasks").send({title:"Read"});const r=await request(app).get("/api/tasks/"+c.body.data.id);assert.equal(r.status,200);});
+test("PUT updates a task",async()=>{const c=await request(app).post("/api/tasks").send({title:"Before"});const r=await request(app).put("/api/tasks/"+c.body.data.id).send({title:"After",status:"completed"});assert.equal(r.status,200);assert.equal(r.body.data.title,"After");});
+test("DELETE removes a task",async()=>{const c=await request(app).post("/api/tasks").send({title:"Remove"});const r=await request(app).delete("/api/tasks/"+c.body.data.id);assert.equal(r.status,200);});
+test("POST rejects missing title",async()=>{const r=await request(app).post("/api/tasks").send({});assert.equal(r.status,400);});

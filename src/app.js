@@ -1,0 +1,12 @@
+import express from "express";
+import cors from "cors";
+import taskRoutes from "./routes/taskRoutes.js";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.get("/", (req,res)=>res.json({message:"Week 4 Tasks REST API",endpoints:["GET /api/tasks","GET /api/tasks/:id","POST /api/tasks","PUT /api/tasks/:id","DELETE /api/tasks/:id"]}));
+app.use("/api/tasks",taskRoutes);
+app.use(notFound);
+app.use(errorHandler);
+export default app;
